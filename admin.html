@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElitePro Admin | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'elite-black': '#0B0B0B',
+                        'elite-dark': '#111111',
+                        'elite-card': '#161616',
+                        'elite-gold': '#FFD700',
+                        'elite-gold-light': '#FFC107',
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:#0B0B0B;color:#fff;overflow-x:hidden}
+        ::-webkit-scrollbar{width:6px}
+        ::-webkit-scrollbar-track{background:#0B0B0B}
+        ::-webkit-scrollbar-thumb{background:#FFD700;border-radius:3px}
+        .glass{background:rgba(22,22,22,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,215,0,0.1)}
+        .glass-card{background:rgba(22,22,22,0.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,215,0,0.15);transition:all 0.3s ease}
+        .glass-card:hover{border-color:rgba(255,215,0,0.4);transform:translateY(-2px)}
+        .gold-text{background:linear-gradient(135deg,#FFD700 0%,#FFC107 50%,#FFD700 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .btn-primary{background:linear-gradient(135deg,#FFD700 0%,#FFC107 100%);color:#0B0B0B;font-weight:700;padding:12px 24px;border-radius:10px;transition:all 0.3s ease;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,215,0,0.4)}
+        .btn-outline{border:2px solid #FFD700;color:#FFD700;padding:10px 20px;border-radius:10px;transition:all 0.3s ease;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+        .btn-outline:hover{background:#FFD700;color:#0B0B0B}
+        .btn-danger{background:linear-gradient(135deg,#dc2626 0%,#ef4444 100%);color:#fff;font-weight:600;padding:8px 16px;border-radius:8px;transition:all 0.3s ease;border:none;cursor:pointer}
+        .btn-danger:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(220,38,38,0.4)}
+        .btn-success{background:linear-gradient(135deg,#059669 0%,#10b981 100%);color:#fff;font-weight:600;padding:8px 16px;border-radius:8px;transition:all 0.3s ease;border:none;cursor:pointer}
+        .btn-success:hover{transform:translateY(-2px);box-shadow:0 5px 20px rgba(5,150,105,0.4)}
+        .elite-input{background:rgba(22,22,22,0.8);border:1px solid rgba(255,215,0,0.2);color:#fff;padding:12px 16px;border-radius:10px;width:100%;transition:all 0.3s ease;font-family:'Inter',sans-serif}
+        .elite-input:focus{outline:none;border-color:#FFD700;box-shadow:0 0 20px rgba(255,215,0,0.2)}
+        .elite-input::placeholder{color:#666}
+        .admin-sidebar{background:#0a0a0a;border-right:1px solid rgba(255,215,0,0.1);min-height:100vh}
+        .admin-nav-item{padding:14px 20px;color:#888;transition:all 0.3s ease;border-radius:8px;margin:4px 12px;cursor:pointer;display:flex;align-items:center;gap:12px;font-size:0.95rem}
+        .admin-nav-item:hover,.admin-nav-item.active{background:rgba(255,215,0,0.1);color:#FFD700}
+        .admin-nav-item.active{border-left:3px solid #FFD700;margin-left:9px}
+        .stat-card{background:rgba(22,22,22,0.8);border:1px solid rgba(255,215,0,0.15);border-radius:16px;padding:24px;transition:all 0.3s ease}
+        .stat-card:hover{border-color:rgba(255,215,0,0.4);transform:translateY(-2px)}
+        .admin-table{width:100%;border-collapse:collapse}
+        .admin-table th{background:rgba(255,215,0,0.1);color:#FFD700;padding:14px 16px;text-align:left;font-weight:600;border-bottom:2px solid rgba(255,215,0,0.2);font-size:0.85rem;text-transform:uppercase;letter-spacing:0.5px}
+        .admin-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.05);color:#ccc;font-size:0.9rem}
+        .admin-table tr:hover td{background:rgba(255,215,0,0.03)}
+        .status-badge{padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:600;display:inline-block}
+        .status-pending{background:rgba(255,193,7,0.15);color:#FFC107;border:1px solid rgba(255,193,7,0.3)}
+        .status-done{background:rgba(37,211,102,0.15);color:#25D366;border:1px solid rgba(37,211,102,0.3)}
+        .status-new{background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3)}
+        .login-container{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(255,215,0,0.1) 0%,transparent 70%)}
+        .login-box{background:rgba(22,22,22,0.9);border:1px solid rgba(255,215,0,0.2);border-radius:20px;padding:40px;width:100%;max-width:420px;backdrop-filter:blur(20px)}
+        .section-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:1.5rem;margin-bottom:1.5rem}
+        .chart-container{position:relative;height:300px;width:100%}
+        .toast{position:fixed;top:20px;right:20px;background:#161616;border:1px solid rgba(255,215,0,0.3);color:#fff;padding:16px 24px;border-radius:12px;z-index:9999;transform:translateX(150%);transition:transform 0.3s ease;max-width:400px}
+        .toast.active{transform:translateX(0)}
+        .toast.success{border-color:rgba(37,211,102,0.5);background:rgba(37,211,102,0.1)}
+        .toast.error{border-color:rgba(220,38,38,0.5);background:rgba(220,38,38,0.1)}
+        .badge-gold{background:rgba(255,215,0,0.15);color:#FFD700;border:1px solid rgba(255,215,0,0.3);padding:2px 10px;border-radius:12px;font-size:0.75rem;font-weight:600}
+        @media(max-width:768px){.admin-sidebar{position:fixed;left:-100%;top:0;bottom:0;z-index:999;transition:left 0.3s ease;width:260px}.admin-sidebar.active{left:0}}
+        html{scroll-behavior:smooth}
+        ::selection{background:rgba(255,215,0,0.3);color:#fff}
+    </style>
+<base target="_blank">
+</head>
+<body class="bg-elite-black text-white">
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="flex items-center gap-3">
+            <i id="toast-icon" class="fas fa-check-circle text-elite-gold"></i>
+            <span id="toast-message">Operation successful</span>
+        </div>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div id="login-page" class="login-container">
+        <div class="login-box">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-elite-gold to-elite-gold-light flex items-center justify-center mx-auto mb-4">
+                    <span class="text-elite-black font-bold text-2xl font-poppins">E</span>
+                </div>
+                <h1 class="font-poppins font-bold text-2xl mb-1">Elite<span class="gold-text">Pro</span> Admin</h1>
+                <p class="text-gray-400 text-sm">Secure Admin Dashboard</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-400 mb-2">Email Address</label>
+                    <input type="email" id="login-email" class="elite-input" placeholder="admin@elitepro.com" required value="admin@elitepro.com">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm text-gray-400 mb-2">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" class="elite-input" placeholder="Enter password" required value="ElitePro2024!">
+                        <button type="button" onclick="togglePassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
+                            <i id="password-eye" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary w-full justify-center" id="login-btn">
+                    <i class="fas fa-lock"></i> Sign In
+                </button>
+            </form>
+            <div class="mt-6 text-center">
+                <p class="text-gray-500 text-xs">Default: admin@elitepro.com / ElitePro2024!</p>
+                <a href="index.html" class="text-elite-gold text-sm hover:underline mt-2 inline-block"><i class="fas fa-arrow-left mr-1"></i> Back to Website</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="dashboard" class="hidden">
+        <div class="flex">
+            <!-- Sidebar -->
+            <aside class="admin-sidebar w-64 fixed left-0 top-0 bottom-0 overflow-y-auto">
+                <div class="p-6 border-b border-white/5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-elite-gold to-elite-gold-light flex items-center justify-center">
+                            <span class="text-elite-black font-bold text-lg font-poppins">E</span>
+                        </div>
+                        <div>
+                            <span class="font-poppins font-bold text-lg">Elite<span class="gold-text">Pro</span></span>
+                            <p class="text-xs text-gray-500">Admin Panel</p>
+                        </div>
+                    </div>
+                </div>
+                <nav class="mt-6">
+                    <div class="px-4 mb-2 text-xs text-gray-500 uppercase tracking-wider font-semibold">Main</div>
+                    <div class="admin-nav-item active" onclick="showSection('overview')">
+                        <i class="fas fa-chart-line w-5"></i> Overview
+                    </div>
+                    <div class="admin-nav-item" onclick="showSection('orders')">
+                        <i class="fas fa-shopping-cart w-5"></i> Orders
+                        <span id="sidebar-order-count" class="ml-auto badge-gold">0</span>
+                    </div>
+                    <div class="admin-nav-item" onclick="showSection('contacts')">
+                        <i class="fas fa-envelope w-5"></i> Messages
+                        <span id="sidebar-contact-count" class="ml-auto badge-gold">0</span>
+                    </div>
+                    <div class="admin-nav-item" onclick="showSection('clients')">
+                        <i class="fas fa-users w-5"></i> Clients
+                    </div>
+                    <div class="admin-nav-item" onclick="showSection('reviews')">
+                        <i class="fas fa-star w-5"></i> Reviews
+                        <span id="sidebar-review-count" class="ml-auto badge-gold">0</span>
+                    </div>
+
+                    <div class="px-4 mt-6 mb-2 text-xs text-gray-500 uppercase tracking-wider font-semibold">Settings</div>
+                    <div class="admin-nav-item" onclick="showSection('pricing-settings')">
+                        <i class="fas fa-tag w-5"></i> Pricing
+                    </div>
+                    <div class="admin-nav-item" onclick="showSection('services-settings')">
+                        <i class="fas fa-cogs w-5"></i> Services
+                    </div>
+                    <div class="admin-nav-item" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt w-5"></i> Logout
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="flex-1 ml-64 p-8">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h2 id="page-title" class="font-poppins font-bold text-2xl">Dashboard Overview</h2>
+                        <p class="text-gray-400 text-sm">Welcome back, Admin</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <p class="text-sm font-semibold">Admin User</p>
+                            <p class="text-xs text-gray-500">admin@elitepro.com</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-elite-gold/20 flex items-center justify-center">
+                            <i class="fas fa-user text-elite-gold"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OVERVIEW SECTION -->
+                <div id="section-overview" class="section-content">
+                    <!-- Stats Cards -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-elite-gold/10 flex items-center justify-center">
+                                    <i class="fas fa-shopping-cart text-elite-gold text-xl"></i>
+                                </div>
+                                <span class="text-green-400 text-sm font-semibold"><i class="fas fa-arrow-up mr-1"></i>12%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold font-poppins" id="stat-orders">0</h3>
+                            <p class="text-gray-400 text-sm">Total Orders</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                                    <i class="fas fa-users text-blue-500 text-xl"></i>
+                                </div>
+                                <span class="text-green-400 text-sm font-semibold"><i class="fas fa-arrow-up mr-1"></i>8%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold font-poppins" id="stat-clients">0</h3>
+                            <p class="text-gray-400 text-sm">Total Clients</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-green-500 text-xl"></i>
+                                </div>
+                                <span class="text-green-400 text-sm font-semibold"><i class="fas fa-arrow-up mr-1"></i>15%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold font-poppins" id="stat-revenue">RM0</h3>
+                            <p class="text-gray-400 text-sm">Est. Revenue</p>
+                        </div>
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center">
+                                    <i class="fas fa-envelope text-purple-500 text-xl"></i>
+                                </div>
+                                <span class="text-gray-400 text-sm font-semibold"><i class="fas fa-minus mr-1"></i>0%</span>
+                            </div>
+                            <h3 class="text-2xl font-bold font-poppins" id="stat-messages">0</h3>
+                            <p class="text-gray-400 text-sm">New Messages</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="font-poppins font-bold text-lg mb-4">Orders by Service</h3>
+                            <div class="chart-container">
+                                <canvas id="ordersChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6">
+                            <h3 class="font-poppins font-bold text-lg mb-4">Revenue Trend</h3>
+                            <div class="chart-container">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-poppins font-bold text-lg">Recent Activity</h3>
+                            <button onclick="showSection('orders')" class="text-elite-gold text-sm hover:underline">View All</button>
+                        </div>
+                        <div id="recent-activity-list" class="space-y-3">
+                            <p class="text-gray-400 text-sm">No recent activity</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ORDERS SECTION -->
+                <div id="section-orders" class="section-content hidden">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <h3 class="font-poppins font-bold text-xl">All Orders</h3>
+                            <div class="flex gap-3">
+                                <input type="text" id="order-search" class="elite-input w-64" placeholder="Search orders..." onkeyup="filterOrders()">
+                                <select id="order-filter" class="elite-input w-40" onchange="filterOrders()">
+                                    <option value="all">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="done">Done</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Client</th>
+                                        <th>Service</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CONTACTS SECTION -->
+                <div id="section-contacts" class="section-content hidden">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <h3 class="font-poppins font-bold text-xl">Contact Messages</h3>
+                            <input type="text" id="contact-search" class="elite-input w-64" placeholder="Search messages..." onkeyup="filterContacts()">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Service</th>
+                                        <th>Message</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contacts-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CLIENTS SECTION -->
+                <div id="section-clients" class="section-content hidden">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <h3 class="font-poppins font-bold text-xl">Client Management</h3>
+                            <input type="text" id="client-search" class="elite-input w-64" placeholder="Search clients..." onkeyup="filterClients()">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Orders</th>
+                                        <th>Total Spent</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clients-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REVIEWS SECTION -->
+                <div id="section-reviews" class="section-content hidden">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <h3 class="font-poppins font-bold text-xl">Customer Reviews</h3>
+                            <div class="flex gap-3">
+                                <input type="text" id="review-search" class="elite-input w-64" placeholder="Search reviews..." onkeyup="filterReviews()">
+                                <select id="review-filter" class="elite-input w-40" onchange="filterReviews()">
+                                    <option value="all">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Service</th>
+                                        <th>Rating</th>
+                                        <th>Review</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reviews-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRICING SETTINGS -->
+                <div id="section-pricing-settings" class="section-content hidden">
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="font-poppins font-bold text-xl mb-6">Edit Pricing</h3>
+                        <div class="grid md:grid-cols-2 gap-6" id="pricing-editor">
+                            <!-- Dynamic pricing fields -->
+                        </div>
+                        <div class="mt-6 flex gap-3">
+                            <button onclick="savePricing()" class="btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                            <button onclick="resetPricing()" class="btn-outline"><i class="fas fa-undo"></i> Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REVIEWS SECTION -->
+                <div id="section-reviews" class="section-content hidden">
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                            <h3 class="font-poppins font-bold text-xl">Customer Reviews</h3>
+                            <div class="flex gap-3">
+                                <input type="text" id="review-search" class="elite-input w-64" placeholder="Search reviews..." onkeyup="filterReviews()">
+                                <select id="review-filter" class="elite-input w-40" onchange="filterReviews()">
+                                    <option value="all">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Service</th>
+                                        <th>Rating</th>
+                                        <th>Review</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reviews-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SERVICES SETTINGS -->
+                <div id="section-services-settings" class="section-content hidden">
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="font-poppins font-bold text-xl mb-6">Manage Services</h3>
+                        <div id="services-editor" class="space-y-4">
+                            <!-- Dynamic service toggles -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FIREBASE CONFIG ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAmrVpd4855Oza1WE3tZ0Zi7hNHpglqWhw",
+            authDomain: "elitepro-solutions-916b2.firebaseapp.com",
+            projectId: "elitepro-solutions-916b2",
+            storageBucket: "elitepro-solutions-916b2.firebasestorage.app",
+            messagingSenderId: "69055296524",
+            appId: "1:69055296524:web:f6fca5db4faacdc158aa29",
+            measurementId: "G-0YYER5ZWB6"
+        };
+
+        let app, auth, db;
+        try {
+            app = firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            db = firebase.firestore();
+            console.log("Admin Firebase initialized");
+        } catch (e) {
+            console.log("Firebase init error:", e);
+        }
+
+        // ==================== DEFAULT PRICING DATA ====================
+        const defaultPricing = {
+            'ATS CV': 35,
+            'Professional CV': 25,
+            'Cover Letter': 15,
+            'Personal Statement': 20,
+            'CV Review': 20,
+            'Coding': 30,
+            'Debugging': 15,
+            'Web Projects': 40,
+            'Problem Solving': 20,
+            'Technical Reports': 25,
+            'Business': 25,
+            'Essays': 15,
+            'Research Papers': 40,
+            'Presentations': 15,
+            'Portfolio Website': 100,
+            'Landing Page': 100,
+            'Business Website Starter': 150,
+            'Business Website Pro': 250,
+            'Business Website Enterprise': 400,
+            'Copywriting': 30,
+            'Emails': 10,
+            'Reports': 30,
+            'Proofreading': 30,
+            'Basic Package': 25,
+            'ATS Package': 35,
+            'Elite Package': 50
+        };
+
+        let currentPricing = JSON.parse(localStorage.getItem('elitepro_pricing')) || {...defaultPricing};
+        let ordersChartInstance = null;
+        let revenueChartInstance = null;
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastMessage = document.getElementById('toast-message');
+
+            toastMessage.textContent = message;
+            toast.className = `toast ${type} active`;
+
+            if (type === 'success') {
+                toastIcon.className = 'fas fa-check-circle text-green-400';
+            } else if (type === 'error') {
+                toastIcon.className = 'fas fa-exclamation-circle text-red-400';
+            }
+
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 3000);
+        }
+
+        // ==================== LOGIN ====================
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const btn = document.getElementById('login-btn');
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+            btn.disabled = true;
+
+            try {
+                // Try Firebase Auth first
+                if (auth) {
+                    await auth.signInWithEmailAndPassword(email, password);
+                }
+
+                // Also check local credentials (for demo without Firebase setup)
+                if (email === 'admin@elitepro.com' && password === 'ElitePro2024!') {
+                    localStorage.setItem('elitepro_admin_logged_in', 'true');
+                    localStorage.setItem('elitepro_admin_email', email);
+                    showToast('Login successful!', 'success');
+                    showDashboard();
+                } else {
+                    throw new Error('Invalid credentials');
+                }
+            } catch (error) {
+                showToast(error.message || 'Login failed. Check credentials.', 'error');
+                btn.innerHTML = '<i class="fas fa-lock"></i> Sign In';
+                btn.disabled = false;
+            }
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('password-eye');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // ==================== LOGOUT ====================
+        function handleLogout() {
+            if (auth) auth.signOut();
+            localStorage.removeItem('elitepro_admin_logged_in');
+            localStorage.removeItem('elitepro_admin_email');
+            showLogin();
+            showToast('Logged out successfully', 'success');
+        }
+
+        // ==================== VIEW MANAGEMENT ====================
+        function showLogin() {
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('dashboard').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            loadDashboardData();
+        }
+
+        function showSection(sectionName) {
+            // Update nav
+            document.querySelectorAll('.admin-nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Show target section
+            document.getElementById(`section-${sectionName}`).classList.remove('hidden');
+
+            // Update title
+            const titles = {
+                'overview': 'Dashboard Overview',
+                'orders': 'Order Management',
+                'contacts': 'Contact Messages',
+                'clients': 'Client Management',
+                'reviews': 'Customer Reviews',
+                'pricing-settings': 'Pricing Settings',
+                'services-settings': 'Services Settings'
+            };
+            document.getElementById('page-title').textContent = titles[sectionName];
+
+            // Load section data
+            if (sectionName === 'orders') loadOrders();
+            if (sectionName === 'contacts') loadContacts();
+            if (sectionName === 'clients') loadClients();
+            if (sectionName === 'reviews') loadReviews();
+            if (sectionName === 'pricing-settings') loadPricingEditor();
+            if (sectionName === 'services-settings') loadServicesEditor();
+        }
+
+        // ==================== DASHBOARD DATA ====================
+        function loadDashboardData() {
+            const orders = JSON.parse(localStorage.getItem('elitepro_orders') || '[]');
+            const contacts = JSON.parse(localStorage.getItem('elitepro_contacts') || '[]');
+
+            // Stats
+            document.getElementById('stat-orders').textContent = orders.length;
+            document.getElementById('stat-clients').textContent = new Set(orders.map(o => o.email)).size;
+            document.getElementById('stat-messages').textContent = contacts.filter(c => c.status === 'new').length;
+
+            // Revenue
+            const revenue = orders.reduce((sum, o) => sum + (parseFloat(o.price) || 0), 0);
+            document.getElementById('stat-revenue').textContent = `RM${revenue}`;
+
+            // Sidebar counts
+            document.getElementById('sidebar-order-count').textContent = orders.length;
+            document.getElementById('sidebar-contact-count').textContent = contacts.filter(c => c.status === 'new').length;
+
+            // Recent activity
+            const recentList = document.getElementById('recent-activity-list');
+            const recent = [...orders, ...contacts].sort((a, b) => 
+                new Date(b.timestamp || 0) - new Date(a.timestamp || 0)
+            ).slice(0, 5);
+
+            if (recent.length === 0) {
+                recentList.innerHTML = '<p class="text-gray-400 text-sm">No recent activity</p>';
+            } else {
+                recentList.innerHTML = recent.map(item => `
+                    <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5">
+                        <div class="w-8 h-8 rounded-full ${item.service ? 'bg-elite-gold/20' : 'bg-blue-500/20'} flex items-center justify-center">
+                            <i class="fas ${item.service ? 'fa-shopping-cart text-elite-gold' : 'fa-envelope text-blue-400'} text-xs"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium">${item.name || 'Unknown'}</p>
+                            <p class="text-xs text-gray-500">${item.service || item.message?.substring(0, 30) || 'No details'}</p>
+                        </div>
+                        <span class="text-xs text-gray-500">${new Date(item.timestamp).toLocaleDateString()}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Charts
+            initCharts(orders);
+        }
+
+        // ==================== CHARTS ====================
+        function initCharts(orders) {
+            // Orders by service chart
+            const serviceCounts = {};
+            orders.forEach(o => {
+                serviceCounts[o.service] = (serviceCounts[o.service] || 0) + 1;
+            });
+
+            const ctx1 = document.getElementById('ordersChart');
+            if (ctx1) {
+                if (ordersChartInstance) ordersChartInstance.destroy();
+                ordersChartInstance = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(serviceCounts),
+                        datasets: [{
+                            data: Object.values(serviceCounts),
+                            backgroundColor: [
+                                '#FFD700', '#FFC107', '#B8860B', '#DAA520', 
+                                '#F0E68C', '#FFED4A', '#F59E0B', '#D97706'
+                            ],
+                            borderColor: '#0B0B0B',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#aaa', font: { size: 11 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Revenue trend chart
+            const ctx2 = document.getElementById('revenueChart');
+            if (ctx2) {
+                if (revenueChartInstance) revenueChartInstance.destroy();
+
+                // Group by date
+                const revenueByDate = {};
+                orders.forEach(o => {
+                    const date = new Date(o.timestamp).toLocaleDateString();
+                    revenueByDate[date] = (revenueByDate[date] || 0) + (parseFloat(o.price) || 0);
+                });
+
+                revenueChartInstance = new Chart(ctx2, {
+                    type: 'line',
+                    data: {
+                        labels: Object.keys(revenueByDate).slice(-7),
+                        datasets: [{
+                            label: 'Revenue (RM)',
+                            data: Object.values(revenueByDate).slice(-7),
+                            borderColor: '#FFD700',
+                            backgroundColor: 'rgba(255, 215, 0, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#FFD700',
+                            pointBorderColor: '#0B0B0B',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: '#aaa' } }
+                        },
+                        scales: {
+                            x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } },
+                            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ==================== ORDERS ====================
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('elitepro_orders') || '[]');
+            const tbody = document.getElementById('orders-table-body');
+
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-500 py-8">No orders yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = orders.map((order, index) => `
+                <tr>
+                    <td class="font-mono text-xs">#${String(index + 1).padStart(4, '0')}</td>
+                    <td>
+                        <div class="font-medium">${order.name || 'N/A'}</div>
+                        <div class="text-xs text-gray-500">${order.email || 'N/A'}</div>
+                    </td>
+                    <td>${order.service || 'N/A'}</td>
+                    <td class="font-semibold text-elite-gold">RM${order.price || '0'}</td>
+                    <td><span class="status-badge ${order.status === 'done' ? 'status-done' : 'status-pending'}">${order.status || 'pending'}</span></td>
+                    <td class="text-xs">${new Date(order.timestamp).toLocaleDateString()}</td>
+                    <td>
+                        <div class="flex gap-2">
+                            <button onclick="updateOrderStatus(${index}, 'done')" class="btn-success text-xs py-1 px-3">Done</button>
+                            <button onclick="updateOrderStatus(${index}, 'pending')" class="btn-outline text-xs py-1 px-3">Pending</button>
+                            <button onclick="deleteOrder(${index})" class="btn-danger text-xs py-1 px-3"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterOrders() {
+            const search = document.getElementById('order-search').value.toLowerCase();
+            const filter = document.getElementById('order-filter').value;
+            const rows = document.querySelectorAll('#orders-table-body tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const status = row.querySelector('.status-badge')?.textContent.toLowerCase() || '';
+                const matchesSearch = text.includes(search);
+                const matchesFilter = filter === 'all' || status === filter;
+                row.style.display = matchesSearch && matchesFilter ? '' : 'none';
+            });
+        }
+
+        function updateOrderStatus(index, status) {
+            const orders = JSON.parse(localStorage.getItem('elitepro_orders') || '[]');
+            if (orders[index]) {
+                orders[index].status = status;
+                localStorage.setItem('elitepro_orders', JSON.stringify(orders));
+                loadOrders();
+                loadDashboardData();
+                showToast(`Order marked as ${status}`, 'success');
+            }
+        }
+
+        function deleteOrder(index) {
+            if (!confirm('Are you sure you want to delete this order?')) return;
+            const orders = JSON.parse(localStorage.getItem('elitepro_orders') || '[]');
+            orders.splice(index, 1);
+            localStorage.setItem('elitepro_orders', JSON.stringify(orders));
+            loadOrders();
+            loadDashboardData();
+            showToast('Order deleted', 'success');
+        }
+
+        // ==================== CONTACTS ====================
+        function loadContacts() {
+            const contacts = JSON.parse(localStorage.getItem('elitepro_contacts') || '[]');
+            const tbody = document.getElementById('contacts-table-body');
+
+            if (contacts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-500 py-8">No messages yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = contacts.map((contact, index) => `
+                <tr>
+                    <td class="font-medium">${contact.name || 'N/A'}</td>
+                    <td class="text-sm">${contact.email || 'N/A'}</td>
+                    <td><span class="badge-gold">${contact.service || 'General'}</span></td>
+                    <td class="max-w-xs truncate">${contact.message || 'N/A'}</td>
+                    <td><span class="status-badge ${contact.status === 'read' ? 'status-done' : 'status-new'}">${contact.status || 'new'}</span></td>
+                    <td class="text-xs">${new Date(contact.timestamp).toLocaleDateString()}</td>
+                    <td>
+                        <div class="flex gap-2">
+                            <button onclick="markContactRead(${index})" class="btn-success text-xs py-1 px-3">Read</button>
+                            <button onclick="deleteContact(${index})" class="btn-danger text-xs py-1 px-3"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterContacts() {
+            const search = document.getElementById('contact-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#contacts-table-body tr');
+            rows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
+            });
+        }
+
+        function markContactRead(index) {
+            const contacts = JSON.parse(localStorage.getItem('elitepro_contacts') || '[]');
+            if (contacts[index]) {
+                contacts[index].status = 'read';
+                localStorage.setItem('elitepro_contacts', JSON.stringify(contacts));
+                loadContacts();
+                loadDashboardData();
+                showToast('Message marked as read', 'success');
+            }
+        }
+
+        function deleteContact(index) {
+            if (!confirm('Delete this message?')) return;
+            const contacts = JSON.parse(localStorage.getItem('elitepro_contacts') || '[]');
+            contacts.splice(index, 1);
+            localStorage.setItem('elitepro_contacts', JSON.stringify(contacts));
+            loadContacts();
+            loadDashboardData();
+            showToast('Message deleted', 'success');
+        }
+
+        // ==================== CLIENTS ====================
+        function loadClients() {
+            const orders = JSON.parse(localStorage.getItem('elitepro_orders') || '[]');
+            const contacts = JSON.parse(localStorage.getItem('elitepro_contacts') || '[]');
+
+            // Build client list from orders
+            const clients = {};
+            orders.forEach(o => {
+                if (!clients[o.email]) {
+                    clients[o.email] = { name: o.name, email: o.email, phone: o.phone || 'N/A', orders: 0, spent: 0 };
+                }
+                clients[o.email].orders++;
+                clients[o.email].spent += parseFloat(o.price) || 0;
+            });
+
+            // Add from contacts
+            contacts.forEach(c => {
+                if (!clients[c.email]) {
+                    clients[c.email] = { name: c.name, email: c.email, phone: 'N/A', orders: 0, spent: 0 };
+                }
+            });
+
+            const tbody = document.getElementById('clients-table-body');
+            const clientList = Object.values(clients);
+
+            if (clientList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-gray-500 py-8">No clients yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = clientList.map(client => `
+                <tr>
+                    <td class="font-medium">${client.name || 'N/A'}</td>
+                    <td class="text-sm">${client.email}</td>
+                    <td class="text-sm">${client.phone}</td>
+                    <td><span class="badge-gold">${client.orders}</span></td>
+                    <td class="font-semibold text-elite-gold">RM${client.spent}</td>
+                    <td>
+                        <button onclick="viewClient('${client.email}')" class="btn-outline text-xs py-1 px-3">View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterClients() {
+            const search = document.getElementById('client-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#clients-table-body tr');
+            rows.forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none';
+            });
+        }
+
+        function viewClient(email) {
+            const orders = JSON.parse(localStorage.getItem('elitepro_orders') || '[]').filter(o => o.email === email);
+            alert(`Client: ${email}\\nTotal Orders: ${orders.length}\\nTotal Spent: RM${orders.reduce((s, o) => s + parseFloat(o.price || 0), 0)}`);
+        }
+
+        // ==================== PRICING EDITOR ====================
+        function loadPricingEditor() {
+            const container = document.getElementById('pricing-editor');
+            container.innerHTML = Object.entries(currentPricing).map(([service, price]) => `
+                <div class="flex items-center gap-4">
+                    <label class="flex-1 text-sm font-medium">${service}</label>
+                    <div class="flex items-center gap-2">
+                        <span class="text-elite-gold font-bold">RM</span>
+                        <input type="number" class="elite-input w-24" value="${price}" data-service="${service}" onchange="updatePrice('${service}', this.value)">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updatePrice(service, value) {
+            currentPricing[service] = parseFloat(value) || 0;
+        }
+
+        function savePricing() {
+            localStorage.setItem('elitepro_pricing', JSON.stringify(currentPricing));
+            showToast('Pricing saved successfully', 'success');
+        }
+
+        function resetPricing() {
+            currentPricing = {...defaultPricing};
+            loadPricingEditor();
+            showToast('Pricing reset to defaults', 'success');
+        }
+
+        // ==================== SERVICES EDITOR ====================
+        function loadServicesEditor() {
+            const container = document.getElementById('services-editor');
+            const services = [
+                { id: 'cv', name: 'CV & Career Services', icon: 'fa-file-alt', active: true },
+                { id: 'academic', name: 'Academic Services', icon: 'fa-graduation-cap', active: true },
+                { id: 'website', name: 'Website Creation', icon: 'fa-globe', active: true },
+                { id: 'writing', name: 'Writing Services', icon: 'fa-pen', active: true }
+            ];
+
+            container.innerHTML = services.map(s => `
+                <div class="flex items-center justify-between p-4 rounded-xl bg-white/5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-elite-gold/10 flex items-center justify-center">
+                            <i class="fas ${s.icon} text-elite-gold"></i>
+                        </div>
+                        <span class="font-medium">${s.name}</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer" ${s.active ? 'checked' : ''} onchange="toggleService('${s.id}', this.checked)">
+                        <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[\"\"] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-elite-gold"></div>
+                    </label>
+                </div>
+            `).join('');
+        }
+
+        function toggleService(id, active) {
+            showToast(`${id} services ${active ? 'enabled' : 'disabled'}`, 'success');
+        }
+
+        // ==================== REVIEWS ====================
+        function loadReviews() {
+            const reviews = JSON.parse(localStorage.getItem('elitepro_reviews') || '[]');
+            const tbody = document.getElementById('reviews-table-body');
+
+            // Update sidebar count
+            const pendingCount = reviews.filter(r => r.status === 'pending').length;
+            const badge = document.getElementById('sidebar-review-count');
+            if (badge) badge.textContent = pendingCount;
+
+            if (reviews.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-gray-500 py-8">No reviews yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = reviews.map((review, index) => {
+                const stars = Array(5).fill(0).map((_, i) => 
+                    `<i class="fas fa-star ${i < review.rating ? 'text-elite-gold' : 'text-gray-600'}"></i>`
+                ).join('');
+
+                return `
+                <tr>
+                    <td class="font-medium">${review.name || 'N/A'}</td>
+                    <td><span class="badge-gold">${review.service || 'General'}</span></td>
+                    <td>${stars}</td>
+                    <td class="max-w-xs truncate">${review.text || 'N/A'}</td>
+                    <td><span class="status-badge ${review.status === 'approved' ? 'status-done' : 'status-pending'}">${review.status || 'pending'}</span></td>
+                    <td class="text-xs">${new Date(review.timestamp).toLocaleDateString()}</td>
+                    <td>
+                        <div class="flex gap-2">
+                            <button onclick="approveReview(${index})" class="btn-success text-xs py-1 px-3">Approve</button>
+                            <button onclick="deleteReview(${index})" class="btn-danger text-xs py-1 px-3"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function filterReviews() {
+            const search = document.getElementById('review-search').value.toLowerCase();
+            const filter = document.getElementById('review-filter').value;
+            const rows = document.querySelectorAll('#reviews-table-body tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const status = row.querySelector('.status-badge')?.textContent.toLowerCase() || '';
+                const matchesSearch = text.includes(search);
+                const matchesFilter = filter === 'all' || status === filter;
+                row.style.display = matchesSearch && matchesFilter ? '' : 'none';
+            });
+        }
+
+        function approveReview(index) {
+            const reviews = JSON.parse(localStorage.getItem('elitepro_reviews') || '[]');
+            if (reviews[index]) {
+                reviews[index].status = 'approved';
+                localStorage.setItem('elitepro_reviews', JSON.stringify(reviews));
+                loadReviews();
+                showToast('Review approved', 'success');
+            }
+        }
+
+        function deleteReview(index) {
+            if (!confirm('Delete this review?')) return;
+            const reviews = JSON.parse(localStorage.getItem('elitepro_reviews') || '[]');
+            reviews.splice(index, 1);
+            localStorage.setItem('elitepro_reviews', JSON.stringify(reviews));
+            loadReviews();
+            showToast('Review deleted', 'success');
+        }
+
+        // ==================== INIT ====================
+        function init() {
+            // Check if already logged in
+            const isLoggedIn = localStorage.getItem('elitepro_admin_logged_in') === 'true';
+
+            if (isLoggedIn) {
+                showDashboard();
+            } else {
+                showLogin();
+            }
+
+            // Listen for auth state
+            if (auth) {
+                auth.onAuthStateChanged(user => {
+                    if (user) {
+                        localStorage.setItem('elitepro_admin_logged_in', 'true');
+                        showDashboard();
+                    }
+                });
+            }
+        }
+
+        // Run init
+        init();
+    </script>
+</body>
+</html>

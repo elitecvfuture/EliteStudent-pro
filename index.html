@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElitePro Solutions | Premium Freelance Services</title>
+    <meta name="description" content="Premium CV, academic, and web development services. Build your future faster with ElitePro Solutions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'elite-black': '#0B0B0B',
+                        'elite-dark': '#111111',
+                        'elite-card': '#161616',
+                        'elite-gold': '#FFD700',
+                        'elite-gold-light': '#FFC107',
+                        'elite-gold-dark': '#B8860B',
+                    },
+                    fontFamily: {
+                        'poppins': ['Poppins', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                        'montserrat': ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter',sans-serif;background:#0B0B0B;color:#fff;overflow-x:hidden}
+        ::-webkit-scrollbar{width:8px}
+        ::-webkit-scrollbar-track{background:#0B0B0B}
+        ::-webkit-scrollbar-thumb{background:#FFD700;border-radius:4px}
+        .glass{background:rgba(22,22,22,0.7);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,215,0,0.1)}
+        .glass-card{background:rgba(22,22,22,0.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,215,0,0.15);transition:all 0.4s cubic-bezier(0.4,0,0.2,1)}
+        .glass-card:hover{border-color:rgba(255,215,0,0.5);box-shadow:0 0 30px rgba(255,215,0,0.2),0 10px 40px rgba(0,0,0,0.4);transform:translateY(-5px)}
+        .gold-text{background:linear-gradient(135deg,#FFD700 0%,#FFC107 50%,#FFD700 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .gold-text-shimmer{background:linear-gradient(90deg,#FFD700 0%,#FFC107 25%,#FFF 50%,#FFC107 75%,#FFD700 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite}
+        @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+        .glow-gold{box-shadow:0 0 20px rgba(255,215,0,0.3)}
+        .btn-primary{background:linear-gradient(135deg,#FFD700 0%,#FFC107 100%);color:#0B0B0B;font-weight:700;padding:14px 32px;border-radius:12px;transition:all 0.3s ease;position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:none;cursor:pointer}
+        .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,215,0,0.4)}
+        .btn-outline{border:2px solid #FFD700;color:#FFD700;padding:12px 30px;border-radius:12px;transition:all 0.3s ease;background:transparent;display:inline-flex;align-items:center;gap:8px;text-decoration:none;cursor:pointer}
+        .btn-outline:hover{background:#FFD700;color:#0B0B0B;box-shadow:0 0 30px rgba(255,215,0,0.3)}
+        .price-tag{background:linear-gradient(135deg,rgba(255,215,0,0.2) 0%,rgba(255,193,7,0.1) 100%);border:1px solid rgba(255,215,0,0.3);color:#FFD700;padding:6px 16px;border-radius:20px;font-weight:700;font-size:0.9rem}
+        .reveal{opacity:0;transform:translateY(40px);transition:all 0.8s cubic-bezier(0.4,0,0.2,1)}
+        .reveal.active{opacity:1;transform:translateY(0)}
+        .cube-container{perspective:1000px;width:120px;height:120px}
+        .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:rotateCube 10s linear infinite}
+        .cube-face{position:absolute;width:120px;height:120px;background:rgba(255,215,0,0.1);border:2px solid rgba(255,215,0,0.3);display:flex;align-items:center;justify-content:center;font-size:2rem;color:#FFD700}
+        .cube-face:nth-child(1){transform:translateZ(60px)}.cube-face:nth-child(2){transform:rotateY(90deg) translateZ(60px)}.cube-face:nth-child(3){transform:rotateY(180deg) translateZ(60px)}.cube-face:nth-child(4){transform:rotateY(-90deg) translateZ(60px)}.cube-face:nth-child(5){transform:rotateX(90deg) translateZ(60px)}.cube-face:nth-child(6){transform:rotateX(-90deg) translateZ(60px)}
+        @keyframes rotateCube{0%{transform:rotateX(0deg) rotateY(0deg)}100%{transform:rotateX(360deg) rotateY(360deg)}}
+        @keyframes floatElement{0%,100%{transform:translateY(0px) rotate(0deg)}50%{transform:translateY(-15px) rotate(2deg)}}
+        .float-anim{animation:floatElement 5s ease-in-out infinite}
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+        .modal-overlay.active{display:flex}
+        .modal-content{background:#161616;border:1px solid rgba(255,215,0,0.2);border-radius:20px;max-width:900px;width:100%;max-height:90vh;overflow-y:auto;animation:modalIn 0.4s ease-out}
+        @keyframes modalIn{from{opacity:0;transform:scale(0.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+        .testimonial-card{background:rgba(22,22,22,0.8);border:1px solid rgba(255,215,0,0.1);border-radius:16px;padding:24px;transition:all 0.3s ease}
+        .testimonial-card:hover{border-color:rgba(255,215,0,0.3);transform:translateY(-3px)}
+        .nav-link{position:relative;color:#aaa;transition:color 0.3s ease;text-decoration:none}
+        .nav-link:hover{color:#FFD700}
+        .nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:#FFD700;transition:width 0.3s ease}
+        .nav-link:hover::after{width:100%}
+        .hero-logo-3d{width:200px;height:200px;position:relative;transform-style:preserve-3d;animation:logoFloat 6s ease-in-out infinite}
+        @keyframes logoFloat{0%,100%{transform:translateY(0) rotateY(0deg)}50%{transform:translateY(-20px) rotateY(10deg)}}
+        .hero-logo-inner{width:100%;height:100%;background:linear-gradient(135deg,rgba(255,215,0,0.2) 0%,rgba(255,193,7,0.1) 100%);border:3px solid rgba(255,215,0,0.5);border-radius:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 60px rgba(255,215,0,0.3),inset 0 0 60px rgba(255,215,0,0.1);position:relative;overflow:hidden}
+        .hero-logo-inner::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.1) 50%,transparent 60%);animation:lightSweep 3s ease-in-out infinite}
+        @keyframes lightSweep{0%{transform:translateX(-100%) rotate(45deg)}100%{transform:translateX(100%) rotate(45deg)}}
+        .category-header{background:linear-gradient(135deg,rgba(255,215,0,0.1) 0%,rgba(255,193,7,0.05) 100%);border-left:4px solid #FFD700;padding:16px 24px;border-radius:0 12px 12px 0;margin-bottom:20px}
+        .portfolio-item{position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(255,215,0,0.1)}
+        .portfolio-item img{transition:transform 0.5s ease;width:100%;height:280px;object-fit:cover}
+        .portfolio-item:hover img{transform:scale(1.1)}
+        .portfolio-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,transparent 60%);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;opacity:0;transition:opacity 0.3s ease}
+        .portfolio-item:hover .portfolio-overlay{opacity:1}
+        .whatsapp-pulse{animation:whatsappPulse 2s ease-in-out infinite}
+        @keyframes whatsappPulse{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,0.4)}50%{box-shadow:0 0 0 20px rgba(37,211,102,0)}}
+        .elite-input{background:rgba(22,22,22,0.8);border:1px solid rgba(255,215,0,0.2);color:#fff;padding:12px 16px;border-radius:10px;width:100%;transition:all 0.3s ease;font-family:'Inter',sans-serif}
+        .elite-input:focus{outline:none;border-color:#FFD700;box-shadow:0 0 20px rgba(255,215,0,0.2)}
+        .elite-input::placeholder{color:#666}
+        .mobile-menu{position:fixed;top:0;right:-100%;width:80%;max-width:350px;height:100vh;background:#0B0B0B;border-left:1px solid rgba(255,215,0,0.2);z-index:999;transition:right 0.4s ease;padding:80px 30px 30px}
+        .mobile-menu.active{right:0}
+        .service-tab{cursor:pointer}
+        .service-content{display:none}
+        .service-content.active{display:block}
+        .grid-bg{background-image:linear-gradient(rgba(255,215,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,215,0,0.03) 1px,transparent 1px);background-size:60px 60px}
+        .admin-sidebar{background:#0a0a0a;border-right:1px solid rgba(255,215,0,0.1)}
+        .admin-nav-item{padding:12px 20px;color:#888;transition:all 0.3s ease;border-radius:8px;margin:4px 8px;cursor:pointer}
+        .admin-nav-item:hover,.admin-nav-item.active{background:rgba(255,215,0,0.1);color:#FFD700}
+        .admin-nav-item.active{border-left:3px solid #FFD700}
+        .stat-card{background:rgba(22,22,22,0.8);border:1px solid rgba(255,215,0,0.15);border-radius:16px;padding:24px;transition:all 0.3s ease}
+        .stat-card:hover{border-color:rgba(255,215,0,0.4);transform:translateY(-2px)}
+        .admin-table{width:100%;border-collapse:collapse}
+        .admin-table th{background:rgba(255,215,0,0.1);color:#FFD700;padding:14px 16px;text-align:left;font-weight:600;border-bottom:2px solid rgba(255,215,0,0.2)}
+        .admin-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.05);color:#ccc}
+        .admin-table tr:hover td{background:rgba(255,215,0,0.03)}
+        .status-badge{padding:4px 12px;border-radius:20px;font-size:0.8rem;font-weight:600}
+        .status-pending{background:rgba(255,193,7,0.15);color:#FFC107;border:1px solid rgba(255,193,7,0.3)}
+        .status-done{background:rgba(37,211,102,0.15);color:#25D366;border:1px solid rgba(37,211,102,0.3)}
+        @media(max-width:768px){.hero-logo-3d{width:150px;height:150px}.cube-container{width:80px;height:80px}.cube-face{width:80px;height:80px}.cube-face:nth-child(1){transform:translateZ(40px)}.cube-face:nth-child(2){transform:rotateY(90deg) translateZ(40px)}.cube-face:nth-child(3){transform:rotateY(180deg) translateZ(40px)}.cube-face:nth-child(4){transform:rotateY(-90deg) translateZ(40px)}.cube-face:nth-child(5){transform:rotateX(90deg) translateZ(40px)}.cube-face:nth-child(6){transform:rotateX(-90deg) translateZ(40px)}}
+        html{scroll-behavior:smooth}
+        ::selection{background:rgba(255,215,0,0.3);color:#fff}
+        #particles-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+    </style>
+<base target="_blank">
+</head>
+<body class="bg-elite-black text-white">
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="glass px-6 lg:px-12 py-4">
+            <div class="max-w-7xl mx-auto flex items-center justify-between">
+                <a href="#" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-elite-gold to-elite-gold-light flex items-center justify-center">
+                        <span class="text-elite-black font-bold text-lg font-poppins">E</span>
+                    </div>
+                    <span class="font-poppins font-bold text-xl tracking-tight">Elite<span class="gold-text">Pro</span></span>
+                </a>
+                <div class="hidden lg:flex items-center gap-8">
+                    <a href="#services" class="nav-link font-medium text-sm">Services</a>
+                    <a href="#portfolio" class="nav-link font-medium text-sm">Portfolio</a>
+                    <a href="#testimonials" class="nav-link font-medium text-sm">Testimonials</a>
+                    <a href="#pricing" class="nav-link font-medium text-sm">Pricing</a>
+                    <a href="#contact" class="nav-link font-medium text-sm">Contact</a>
+                </div>
+                <div class="hidden lg:flex items-center gap-4">
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20help%20with%20your%20services." target="_blank" class="btn-primary text-sm">
+                        <i class="fab fa-whatsapp"></i> Get Started
+                    </a>
+                    <a href="admin.html" class="text-elite-gold hover:text-elite-gold-light transition-colors">
+                        <i class="fas fa-lock text-sm"></i>
+                    </a>
+                </div>
+                <button id="mobile-menu-btn" class="lg:hidden text-white text-xl"><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu">
+        <button id="close-mobile-menu" class="absolute top-6 right-6 text-white text-xl"><i class="fas fa-times"></i></button>
+        <div class="flex flex-col gap-6">
+            <a href="#services" class="text-white text-lg font-medium mobile-link">Services</a>
+            <a href="#portfolio" class="text-white text-lg font-medium mobile-link">Portfolio</a>
+            <a href="#testimonials" class="text-white text-lg font-medium mobile-link">Testimonials</a>
+            <a href="#pricing" class="text-white text-lg font-medium mobile-link">Pricing</a>
+            <a href="#contact" class="text-white text-lg font-medium mobile-link">Contact</a>
+            <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20help%20with%20your%20services." target="_blank" class="btn-primary text-center mt-4">
+                <i class="fab fa-whatsapp mr-2"></i> Chat on WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden grid-bg">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-elite-black/50 to-elite-black"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6">
+                        <span class="w-2 h-2 rounded-full bg-elite-gold animate-pulse"></span>
+                        <span class="text-sm text-elite-gold font-medium">Premium Freelance Services</span>
+                    </div>
+                    <h1 class="font-poppins font-bold text-5xl lg:text-7xl leading-tight mb-6">
+                        Build Your<br><span class="gold-text-shimmer">Future Faster</span>
+                    </h1>
+                    <p class="text-gray-400 text-lg lg:text-xl mb-8 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Helping students and professionals succeed academically, technically, and professionally. Premium quality services at affordable prices.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20help%20with%20your%20services." target="_blank" class="btn-primary text-lg">
+                            <i class="fab fa-whatsapp"></i> Get Started Now
+                        </a>
+                        <a href="#services" class="btn-outline text-lg">
+                            <i class="fas fa-arrow-down"></i> Explore Services
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-8 mt-12 justify-center lg:justify-start">
+                        <div class="text-center"><div class="text-2xl font-bold gold-text font-poppins">500+</div><div class="text-sm text-gray-500">Projects Done</div></div>
+                        <div class="w-px h-10 bg-gray-700"></div>
+                        <div class="text-center"><div class="text-2xl font-bold gold-text font-poppins">300+</div><div class="text-sm text-gray-500">Happy Clients</div></div>
+                        <div class="w-px h-10 bg-gray-700"></div>
+                        <div class="text-center"><div class="text-2xl font-bold gold-text font-poppins">99%</div><div class="text-sm text-gray-500">Satisfaction</div></div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center relative">
+                    <div class="hero-logo-3d" id="hero-logo">
+                        <div class="hero-logo-inner">
+                            <div class="text-center z-10">
+                                <div class="text-5xl font-bold gold-text font-poppins mb-2">E</div>
+                                <div class="text-xs text-elite-gold/70 tracking-widest">ELITEPRO</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute top-10 right-10 float-anim" style="animation-delay:0s;">
+                        <div class="cube-container">
+                            <div class="cube">
+                                <div class="cube-face"><i class="fas fa-code"></i></div>
+                                <div class="cube-face"><i class="fas fa-laptop"></i></div>
+                                <div class="cube-face"><i class="fas fa-file-alt"></i></div>
+                                <div class="cube-face"><i class="fas fa-graduation-cap"></i></div>
+                                <div class="cube-face"><i class="fas fa-briefcase"></i></div>
+                                <div class="cube-face"><i class="fas fa-star"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-20 left-0 float-anim" style="animation-delay:2s;">
+                        <div class="glass p-4 rounded-xl glow-gold"><i class="fas fa-check-circle text-elite-gold text-2xl"></i></div>
+                    </div>
+                    <div class="absolute top-20 left-10 float-anim" style="animation-delay:1s;">
+                        <div class="glass p-3 rounded-lg"><i class="fas fa-rocket text-elite-gold text-xl"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+            <div class="w-6 h-10 border-2 border-elite-gold/30 rounded-full flex items-start justify-center p-2">
+                <div class="w-1.5 h-3 bg-elite-gold rounded-full animate-pulse"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">What We Offer</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">Premium <span class="gold-text">Services</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Choose from our wide range of professional services designed to help you succeed</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-4 mb-12 reveal">
+                <button class="service-tab active px-6 py-3 rounded-xl font-medium transition-all duration-300 bg-elite-gold text-elite-black" data-tab="cv"><i class="fas fa-file-alt mr-2"></i>CV & Career</button>
+                <button class="service-tab px-6 py-3 rounded-xl font-medium transition-all duration-300 glass text-gray-300 hover:text-elite-gold" data-tab="academic"><i class="fas fa-graduation-cap mr-2"></i>Academic</button>
+                <button class="service-tab px-6 py-3 rounded-xl font-medium transition-all duration-300 glass text-gray-300 hover:text-elite-gold" data-tab="website"><i class="fas fa-globe mr-2"></i>Website</button>
+                <button class="service-tab px-6 py-3 rounded-xl font-medium transition-all duration-300 glass text-gray-300 hover:text-elite-gold" data-tab="writing"><i class="fas fa-pen mr-2"></i>Writing</button>
+            </div>
+
+            <!-- CV & Career Services -->
+            <div id="tab-cv" class="service-content active">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM35</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4 group-hover:bg-elite-gold/20 transition-colors"><i class="fas fa-file-alt text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">ATS CV</h3>
+                        <p class="text-gray-400 text-sm mb-4">Optimized for Applicant Tracking Systems. Pass the bots, get the interview.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold"><i class="fas fa-clock"></i><span>24-48 hours delivery</span></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM25</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4 group-hover:bg-elite-gold/20 transition-colors"><i class="fas fa-user-tie text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Professional CV</h3>
+                        <p class="text-gray-400 text-sm mb-4">Polished, professional CV that highlights your strengths and experience.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold"><i class="fas fa-clock"></i><span>24-48 hours delivery</span></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM15</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4 group-hover:bg-elite-gold/20 transition-colors"><i class="fas fa-envelope text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Cover Letter</h3>
+                        <p class="text-gray-400 text-sm mb-4">Compelling cover letter tailored to specific job applications.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold"><i class="fas fa-clock"></i><span>12-24 hours delivery</span></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM20</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4 group-hover:bg-elite-gold/20 transition-colors"><i class="fas fa-comment-dots text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Personal Statement</h3>
+                        <p class="text-gray-400 text-sm mb-4">Powerful personal statement for university or job applications.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold"><i class="fas fa-clock"></i><span>24-48 hours delivery</span></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM20</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4 group-hover:bg-elite-gold/20 transition-colors"><i class="fas fa-search text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">CV Review</h3>
+                        <p class="text-gray-400 text-sm mb-4">Expert feedback and suggestions to improve your existing CV.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold"><i class="fas fa-clock"></i><span>12-24 hours delivery</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Services -->
+            <div id="tab-academic" class="service-content hidden">
+                <div class="category-header mb-6 reveal">
+                    <div class="flex items-center gap-3"><i class="fas fa-cogs text-elite-gold text-xl"></i><h3 class="font-poppins font-bold text-xl">Engineering</h3></div>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM20</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-tools text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Problem Solving</h3>
+                        <p class="text-gray-400 text-sm mb-4">Step-by-step solutions for engineering problems and assignments.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM25</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-clipboard-list text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Technical Reports</h3>
+                        <p class="text-gray-400 text-sm mb-4">Professional technical reports with proper formatting and analysis.</p>
+                    </div>
+                </div>
+                <div class="category-header mb-6 reveal">
+                    <div class="flex items-center gap-3"><i class="fas fa-laptop-code text-elite-gold text-xl"></i><h3 class="font-poppins font-bold text-xl">Programming</h3></div>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM30</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-code text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Coding</h3>
+                        <p class="text-gray-400 text-sm mb-4">Custom coding solutions in Python, Java, C++, and more.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM15</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-bug text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Debugging</h3>
+                        <p class="text-gray-400 text-sm mb-4">Find and fix errors in your code quickly and efficiently.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM40</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-globe text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Web Projects</h3>
+                        <p class="text-gray-400 text-sm mb-4">Complete web development projects from scratch.</p>
+                    </div>
+                </div>
+                <div class="category-header mb-6 reveal">
+                    <div class="flex items-center gap-3"><i class="fas fa-chart-line text-elite-gold text-xl"></i><h3 class="font-poppins font-bold text-xl">Business</h3></div>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM25</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-briefcase text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Accounting / Marketing / Finance</h3>
+                        <p class="text-gray-400 text-sm mb-4">Business assignments, case studies, and analysis.</p>
+                    </div>
+                </div>
+                <div class="category-header mb-6 reveal">
+                    <div class="flex items-center gap-3"><i class="fas fa-book text-elite-gold text-xl"></i><h3 class="font-poppins font-bold text-xl">General</h3></div>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM15</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-pen-fancy text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Essays</h3>
+                        <p class="text-gray-400 text-sm mb-4">Well-researched essays on any topic.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM40</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-file-alt text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Research Papers</h3>
+                        <p class="text-gray-400 text-sm mb-4">In-depth research papers with proper citations.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">from RM15</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-presentation text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Presentations</h3>
+                        <p class="text-gray-400 text-sm mb-4">Professional PowerPoint presentations.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Website Services -->
+            <div id="tab-website" class="service-content hidden">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-6 relative group reveal cursor-pointer" onclick="openWebsiteModal('portfolio')">
+                        <div class="price-tag absolute top-4 right-4">RM100</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-id-card text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Portfolio Website</h3>
+                        <p class="text-gray-400 text-sm mb-4">Showcase your work with a stunning personal portfolio.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold mt-4"><span>Click for details</span><i class="fas fa-arrow-right"></i></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal cursor-pointer" onclick="openWebsiteModal('landing')">
+                        <div class="price-tag absolute top-4 right-4">RM100</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-rocket text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Landing Page</h3>
+                        <p class="text-gray-400 text-sm mb-4">High-converting landing page for your product or service.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold mt-4"><span>Click for details</span><i class="fas fa-arrow-right"></i></div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal cursor-pointer" onclick="openWebsiteModal('business')">
+                        <div class="price-tag absolute top-4 right-4">RM150+</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-building text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-xl mb-2">Business Website</h3>
+                        <p class="text-gray-400 text-sm mb-4">Full business website with multiple pages and features.</p>
+                        <div class="flex items-center gap-2 text-sm text-elite-gold mt-4"><span>Click for details</span><i class="fas fa-arrow-right"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Writing Services -->
+            <div id="tab-writing" class="service-content hidden">
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM30</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-pen-nib text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-lg mb-2">Copywriting</h3>
+                        <p class="text-gray-400 text-sm">Persuasive copy that converts readers into customers.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM10</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-envelope-open-text text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-lg mb-2">Emails</h3>
+                        <p class="text-gray-400 text-sm">Professional email templates and custom emails.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM30</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-file-contract text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-lg mb-2">Reports</h3>
+                        <p class="text-gray-400 text-sm">Detailed reports with proper structure and analysis.</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 relative group reveal">
+                        <div class="price-tag absolute top-4 right-4">RM30</div>
+                        <div class="w-14 h-14 rounded-xl bg-elite-gold/10 flex items-center justify-center mb-4"><i class="fas fa-spell-check text-elite-gold text-2xl"></i></div>
+                        <h3 class="font-poppins font-bold text-lg mb-2">Proofreading</h3>
+                        <p class="text-gray-400 text-sm">Error-free documents with professional editing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section id="why-us" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">Why Us</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">Why Choose <span class="gold-text">ElitePro</span></h2>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-elite-gold/10 flex items-center justify-center mx-auto mb-6 glow-gold"><i class="fas fa-bolt text-elite-gold text-3xl"></i></div>
+                    <h3 class="font-poppins font-bold text-xl mb-3">Fast Delivery</h3>
+                    <p class="text-gray-400 text-sm">Quick turnaround times without compromising on quality. Most projects delivered within 24-48 hours.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-elite-gold/10 flex items-center justify-center mx-auto mb-6 glow-gold"><i class="fas fa-tags text-elite-gold text-3xl"></i></div>
+                    <h3 class="font-poppins font-bold text-xl mb-3">Affordable Pricing</h3>
+                    <p class="text-gray-400 text-sm">Premium quality services at student-friendly prices. No hidden fees, transparent pricing.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-elite-gold/10 flex items-center justify-center mx-auto mb-6 glow-gold"><i class="fas fa-user-graduate text-elite-gold text-3xl"></i></div>
+                    <h3 class="font-poppins font-bold text-xl mb-3">Student-Focused</h3>
+                    <p class="text-gray-400 text-sm">Designed specifically for students and young professionals. We understand your needs.</p>
+                </div>
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-16 h-16 rounded-2xl bg-elite-gold/10 flex items-center justify-center mx-auto mb-6 glow-gold"><i class="fas fa-award text-elite-gold text-3xl"></i></div>
+                    <h3 class="font-poppins font-bold text-xl mb-3">High Quality</h3>
+                    <p class="text-gray-400 text-sm">Top-tier work that meets professional standards. Satisfaction guaranteed or money back.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4K Portfolio Showcase -->
+    <section id="portfolio" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">Our Work</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">Portfolio <span class="gold-text">Showcase</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Premium quality deliverables that exceed expectations</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="glass-card rounded-2xl overflow-hidden reveal group">
+                    <div class="h-64 bg-gradient-to-br from-purple-900/40 to-blue-900/40 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&q=80')] bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-elite-black via-transparent to-transparent"></div>
+                        <div class="relative z-10 text-center p-6">
+                            <i class="fas fa-file-alt text-5xl text-elite-gold mb-4 drop-shadow-[0_0_15px_rgba(255,215,0,0.5)]"></i>
+                            <h3 class="font-poppins font-bold text-xl">ATS CV Design</h3>
+                            <p class="text-gray-300 text-sm mt-2">Professional ATS-optimized layouts</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden reveal group">
+                    <div class="h-64 bg-gradient-to-br from-emerald-900/40 to-teal-900/40 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80')] bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-elite-black via-transparent to-transparent"></div>
+                        <div class="relative z-10 text-center p-6">
+                            <i class="fas fa-code text-5xl text-elite-gold mb-4 drop-shadow-[0_0_15px_rgba(255,215,0,0.5)]"></i>
+                            <h3 class="font-poppins font-bold text-xl">Web Development</h3>
+                            <p class="text-gray-300 text-sm mt-2">Custom websites & applications</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden reveal group">
+                    <div class="h-64 bg-gradient-to-br from-orange-900/40 to-red-900/40 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&q=80')] bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-elite-black via-transparent to-transparent"></div>
+                        <div class="relative z-10 text-center p-6">
+                            <i class="fas fa-clipboard-check text-5xl text-elite-gold mb-4 drop-shadow-[0_0_15px_rgba(255,215,0,0.5)]"></i>
+                            <h3 class="font-poppins font-bold text-xl">Technical Reports</h3>
+                            <p class="text-gray-300 text-sm mt-2">Engineering & business documentation</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden reveal group">
+                    <div class="h-64 bg-gradient-to-br from-cyan-900/40 to-blue-900/40 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80')] bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-elite-black via-transparent to-transparent"></div>
+                        <div class="relative z-10 text-center p-6">
+                            <i class="fas fa-chart-line text-5xl text-elite-gold mb-4 drop-shadow-[0_0_15px_rgba(255,215,0,0.5)]"></i>
+                            <h3 class="font-poppins font-bold text-xl">Data Analysis</h3>
+                            <p class="text-gray-300 text-sm mt-2">Programming & analytics projects</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden reveal group">
+                    <div class="h-64 bg-gradient-to-br from-pink-900/40 to-purple-900/40 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&q=80')] bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-elite-black via-transparent to-transparent"></div>
+                        <div class="relative z-10 text-center p-6">
+                            <i class="fas fa-pen-fancy text-5xl text-elite-gold mb-4 drop-shadow-[0_0_15px_rgba(255,215,0,0.5)]"></i>
+                            <h3 class="font-poppins font-bold text-xl">Academic Writing</h3>
+                            <p class="text-gray-300 text-sm mt-2">Essays, papers & presentations</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl overflow-hidden reveal group">
+                    <div class="h-64 bg-gradient-to-br from-yellow-900/40 to-orange-900/40 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&q=80')] bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-elite-black via-transparent to-transparent"></div>
+                        <div class="relative z-10 text-center p-6">
+                            <i class="fas fa-laptop-code text-5xl text-elite-gold mb-4 drop-shadow-[0_0_15px_rgba(255,215,0,0.5)]"></i>
+                            <h3 class="font-poppins font-bold text-xl">Full Stack Apps</h3>
+                            <p class="text-gray-300 text-sm mt-2">Complete web applications</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Website Packages Section (from photo) -->
+    <section id="website-packages" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">Website Packages</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">Choose Your <span class="gold-text">Perfect Plan</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Professional websites delivered in 72 hours. Built in Malaysia, for Malaysia.</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Package 1: Starter Presence -->
+                <div class="glass-card rounded-2xl p-6 relative reveal border-t-4 border-green-500">
+                    <div class="absolute -top-3 left-6 bg-green-500 text-white px-3 py-1 rounded-full text-xs font-bold">STARTER</div>
+                    <div class="mt-4 mb-6">
+                        <div class="text-4xl font-bold text-green-400 font-poppins">RM199</div>
+                        <div class="text-gray-500 text-sm">ONE TIME PAYMENT</div>
+                    </div>
+                    <ul class="space-y-3 mb-6 text-sm text-gray-300">
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-green-400 mt-1"></i><span>Hosted on Vercel</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-green-400 mt-1"></i><span>1-3 Pages Website</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-green-400 mt-1"></i><span>Business Info (Menu/Services)</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-green-400 mt-1"></i><span>Modern & Mobile Friendly</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-green-400 mt-1"></i><span>WhatsApp Contact Button</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-green-400 mt-1"></i><span>Basic & Clean Design</span></li>
+                    </ul>
+                    <div class="text-center">
+                        <div class="inline-block bg-green-500/20 text-green-400 px-4 py-2 rounded-full text-xs font-bold">SIMPLE • FAST • AFFORDABLE</div>
+                    </div>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20the%20Starter%20Website%20Package%20(RM199)" target="_blank" class="btn-primary w-full justify-center mt-4 text-sm">
+                        <i class="fab fa-whatsapp"></i> Order Now
+                    </a>
+                </div>
+
+                <!-- Package 2: Professional Website -->
+                <div class="glass-card rounded-2xl p-6 relative reveal border-t-4 border-blue-500">
+                    <div class="absolute -top-3 left-6 bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold">PROFESSIONAL</div>
+                    <div class="mt-4 mb-6">
+                        <div class="text-4xl font-bold text-blue-400 font-poppins">RM599</div>
+                        <div class="text-gray-500 text-sm">ONE TIME PAYMENT</div>
+                    </div>
+                    <ul class="space-y-3 mb-6 text-sm text-gray-300">
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-blue-400 mt-1"></i><span>Everything in Plan 1</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-blue-400 mt-1"></i><span>Custom Domain (.com / .my)</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-blue-400 mt-1"></i><span>Custom Design & Premium Look</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-blue-400 mt-1"></i><span>Menu / Services / Gallery</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-blue-400 mt-1"></i><span>Basic SEO Setup (Google Ready)</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-blue-400 mt-1"></i><span>WhatsApp Integration</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-blue-400 mt-1"></i><span>Contact Form</span></li>
+                    </ul>
+                    <div class="text-center">
+                        <div class="inline-block bg-blue-500/20 text-blue-400 px-4 py-2 rounded-full text-xs font-bold">MORE PROFESSIONAL • MORE TRUST</div>
+                    </div>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20the%20Professional%20Website%20Package%20(RM599)" target="_blank" class="btn-primary w-full justify-center mt-4 text-sm">
+                        <i class="fab fa-whatsapp"></i> Order Now
+                    </a>
+                </div>
+
+                <!-- Package 3: Smart Business System -->
+                <div class="glass-card rounded-2xl p-6 relative reveal border-t-4 border-elite-gold transform lg:scale-105 z-10">
+                    <div class="absolute -top-3 left-6 bg-elite-gold text-elite-black px-3 py-1 rounded-full text-xs font-bold">MOST POPULAR</div>
+                    <div class="absolute -top-3 right-6 bg-purple-600 text-white px-3 py-1 rounded-full text-xs font-bold animate-pulse">SMART</div>
+                    <div class="mt-4 mb-6">
+                        <div class="text-4xl font-bold gold-text font-poppins">RM1,299</div>
+                        <div class="text-gray-500 text-sm">ONE TIME PAYMENT</div>
+                    </div>
+                    <ul class="space-y-3 mb-6 text-sm text-gray-300">
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-elite-gold mt-1"></i><span>Everything in Plan 2</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-elite-gold mt-1"></i><span>Online Order System</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-elite-gold mt-1"></i><span>Admin Dashboard (Manage Orders)</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-elite-gold mt-1"></i><span>Database to Store Orders</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-elite-gold mt-1"></i><span>Auto Send Orders to WhatsApp</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-elite-gold mt-1"></i><span>Order Reports & Analytics</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-elite-gold mt-1"></i><span>Priority Support</span></li>
+                    </ul>
+                    <div class="text-center">
+                        <div class="inline-block bg-elite-gold/20 text-elite-gold px-4 py-2 rounded-full text-xs font-bold">AUTOMATED • SMART • EFFICIENT</div>
+                    </div>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20the%20Smart%20Business%20System%20(RM1299)" target="_blank" class="btn-primary w-full justify-center mt-4 text-sm">
+                        <i class="fab fa-whatsapp"></i> Order Now
+                    </a>
+                </div>
+
+                <!-- Package 4: Advanced Business + Payments -->
+                <div class="glass-card rounded-2xl p-6 relative reveal border-t-4 border-red-500">
+                    <div class="absolute -top-3 left-6 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold">ADVANCED</div>
+                    <div class="mt-4 mb-6">
+                        <div class="text-4xl font-bold text-red-400 font-poppins">RM1,999</div>
+                        <div class="text-gray-500 text-sm">ONE TIME PAYMENT</div>
+                    </div>
+                    <ul class="space-y-3 mb-6 text-sm text-gray-300">
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-red-400 mt-1"></i><span>Everything in Plan 3</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-red-400 mt-1"></i><span>Online Payments (FPX/Card/E-Wallet)</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-red-400 mt-1"></i><span>Order Tracking (Live Status)</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-red-400 mt-1"></i><span>Customer Management</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-red-400 mt-1"></i><span>High Security & SSL</span></li>
+                        <li class="flex items-start gap-2"><i class="fas fa-check text-red-400 mt-1"></i><span>Premium Support & Updates</span></li>
+                    </ul>
+                    <div class="text-center">
+                        <div class="inline-block bg-red-500/20 text-red-400 px-4 py-2 rounded-full text-xs font-bold">COMPLETE • SECURE • SCALABLE</div>
+                    </div>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20the%20Advanced%20Business%20Package%20(RM1999)" target="_blank" class="btn-primary w-full justify-center mt-4 text-sm">
+                        <i class="fab fa-whatsapp"></i> Order Now
+                    </a>
+                </div>
+            </div>
+
+            <!-- Why Choose EliteSite Cepat Banner -->
+            <div class="mt-16 glass-card rounded-2xl p-8 reveal">
+                <div class="grid md:grid-cols-5 gap-6 text-center">
+                    <div>
+                        <div class="w-14 h-14 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-3"><i class="fas fa-bullseye text-elite-gold text-2xl"></i></div>
+                        <h4 class="font-bold text-sm mb-1">Focus on Results</h4>
+                        <p class="text-gray-500 text-xs">We build websites that generate sales</p>
+                    </div>
+                    <div>
+                        <div class="w-14 h-14 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-3"><i class="fas fa-gem text-elite-gold text-2xl"></i></div>
+                        <h4 class="font-bold text-sm mb-1">Premium Design</h4>
+                        <p class="text-gray-500 text-xs">Modern, attractive & professional</p>
+                    </div>
+                    <div>
+                        <div class="w-14 h-14 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-3"><i class="fas fa-clock text-elite-gold text-2xl"></i></div>
+                        <h4 class="font-bold text-sm mb-1">72 Hour Delivery</h4>
+                        <p class="text-gray-500 text-xs">Super fast delivery guaranteed</p>
+                    </div>
+                    <div>
+                        <div class="w-14 h-14 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-3"><i class="fas fa-shield-alt text-elite-gold text-2xl"></i></div>
+                        <h4 class="font-bold text-sm mb-1">Best Quality</h4>
+                        <p class="text-gray-500 text-xs">We ensure the best performance</p>
+                    </div>
+                    <div>
+                        <div class="w-14 h-14 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-3"><i class="fas fa-headset text-elite-gold text-2xl"></i></div>
+                        <h4 class="font-bold text-sm mb-1">1 Month Support</h4>
+                        <p class="text-gray-500 text-xs">We're here even after delivery</p>
+                    </div>
+                </div>
+                <div class="mt-6 text-center">
+                    <div class="inline-flex items-center gap-2 bg-elite-gold/10 px-6 py-3 rounded-full">
+                        <i class="fas fa-shield-check text-elite-gold text-xl"></i>
+                        <span class="font-bold text-elite-gold">100% Satisfaction Guarantee</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">Testimonials</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">What Clients <span class="gold-text">Say</span></h2>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="testimonial-card reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 text-sm leading-relaxed">"ElitePro created an amazing CV for me. I got 3 interview calls within a week! The ATS optimization really works. Highly recommended!"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-elite-gold/20 flex items-center justify-center"><span class="text-elite-gold font-bold">A</span></div>
+                        <div><h4 class="font-semibold text-sm">Ahmad K.</h4><p class="text-gray-500 text-xs">Engineering Student</p></div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 text-sm leading-relaxed">"The website they built for my small business looks incredibly professional. Worth every ringgit. Fast delivery and great communication throughout."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-elite-gold/20 flex items-center justify-center"><span class="text-elite-gold font-bold">S</span></div>
+                        <div><h4 class="font-semibold text-sm">Sarah M.</h4><p class="text-gray-500 text-xs">Business Owner</p></div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 text-sm leading-relaxed">"Helped me with my final year project coding. Clean code, well-commented, and delivered before deadline. Saved my semester!"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-elite-gold/20 flex items-center justify-center"><span class="text-elite-gold font-bold">R</span></div>
+                        <div><h4 class="font-semibold text-sm">Raj P.</h4><p class="text-gray-500 text-xs">CS Student</p></div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star-half-alt text-elite-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 text-sm leading-relaxed">"Professional cover letter that got me my dream internship. The writer understood exactly what employers look for. Will use again!"</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-elite-gold/20 flex items-center justify-center"><span class="text-elite-gold font-bold">L</span></div>
+                        <div><h4 class="font-semibold text-sm">Lisa T.</h4><p class="text-gray-500 text-xs">Business Student</p></div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 text-sm leading-relaxed">"My research paper was perfectly formatted with proper citations. The quality exceeded my expectations. Definitely coming back for more help."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-elite-gold/20 flex items-center justify-center"><span class="text-elite-gold font-bold">M</span></div>
+                        <div><h4 class="font-semibold text-sm">Muhammad F.</h4><p class="text-gray-500 text-xs">Master's Student</p></div>
+                    </div>
+                </div>
+                <div class="testimonial-card reveal">
+                    <div class="flex items-center gap-1 mb-4">
+                        <i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i><i class="fas fa-star text-elite-gold"></i>
+                    </div>
+                    <p class="text-gray-300 mb-6 text-sm leading-relaxed">"Fast, reliable, and affordable. Got my essay done in less than 24 hours with excellent quality. ElitePro is now my go-to for academic help."</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-elite-gold/20 flex items-center justify-center"><span class="text-elite-gold font-bold">N</span></div>
+                        <div><h4 class="font-semibold text-sm">Nina W.</h4><p class="text-gray-500 text-xs">Undergraduate</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leave a Review Section -->
+    <section id="leave-review" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">Share Your Experience</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">Leave a <span class="gold-text">Review</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Your feedback helps us improve and helps others choose ElitePro</p>
+            </div>
+            <div class="glass-card rounded-2xl p-8 reveal">
+                <form id="review-form" onsubmit="handleReviewSubmit(event)">
+                    <div class="grid md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Your Name</label>
+                            <input type="text" id="review-name" class="elite-input" placeholder="John Doe" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Email</label>
+                            <input type="email" id="review-email" class="elite-input" placeholder="your@email.com" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm text-gray-400 mb-2">Service Used</label>
+                        <select id="review-service" class="elite-input" required>
+                            <option value="">Select a service...</option>
+                            <option value="ATS CV">ATS CV</option>
+                            <option value="Professional CV">Professional CV</option>
+                            <option value="Cover Letter">Cover Letter</option>
+                            <option value="Personal Statement">Personal Statement</option>
+                            <option value="CV Review">CV Review</option>
+                            <option value="Coding">Coding Help</option>
+                            <option value="Essay">Essay Writing</option>
+                            <option value="Website">Website Creation</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm text-gray-400 mb-2">Rating</label>
+                        <div class="flex gap-2" id="star-rating">
+                            <button type="button" class="star-btn text-3xl text-gray-600 hover:text-elite-gold transition-colors" data-rating="1"><i class="fas fa-star"></i></button>
+                            <button type="button" class="star-btn text-3xl text-gray-600 hover:text-elite-gold transition-colors" data-rating="2"><i class="fas fa-star"></i></button>
+                            <button type="button" class="star-btn text-3xl text-gray-600 hover:text-elite-gold transition-colors" data-rating="3"><i class="fas fa-star"></i></button>
+                            <button type="button" class="star-btn text-3xl text-gray-600 hover:text-elite-gold transition-colors" data-rating="4"><i class="fas fa-star"></i></button>
+                            <button type="button" class="star-btn text-3xl text-gray-600 hover:text-elite-gold transition-colors" data-rating="5"><i class="fas fa-star"></i></button>
+                        </div>
+                        <input type="hidden" id="review-rating" value="5" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm text-gray-400 mb-2">Your Review</label>
+                        <textarea id="review-text" class="elite-input" rows="4" placeholder="Share your experience with ElitePro Solutions..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-full justify-center">
+                        <i class="fas fa-paper-plane"></i> Submit Review
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Highlight -->
+    <section id="pricing" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">Pricing</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">Transparent <span class="gold-text">Pricing</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Choose the package that fits your needs. No hidden fees.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-16 h-16 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-6"><i class="fas fa-file text-elite-gold text-2xl"></i></div>
+                    <h3 class="font-poppins font-bold text-2xl mb-2">Basic</h3>
+                    <div class="text-4xl font-bold gold-text font-poppins mb-4">RM25</div>
+                    <p class="text-gray-400 text-sm mb-6">Professional CV with standard formatting</p>
+                    <ul class="text-left text-sm text-gray-300 space-y-3 mb-8">
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>Professional formatting</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>Clean design</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>1 revision included</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>24-48h delivery</li>
+                    </ul>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20the%20Basic%20CV%20package%20(RM25)" target="_blank" class="btn-outline w-full justify-center">Order Now</a>
+                </div>
+                <div class="glass-card rounded-2xl p-8 text-center reveal border-2 border-elite-gold/50 relative">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-elite-gold text-elite-black px-4 py-1 rounded-full text-sm font-bold">MOST POPULAR</div>
+                    <div class="w-16 h-16 rounded-full bg-elite-gold/20 flex items-center justify-center mx-auto mb-6 glow-gold"><i class="fas fa-robot text-elite-gold text-2xl"></i></div>
+                    <h3 class="font-poppins font-bold text-2xl mb-2">ATS</h3>
+                    <div class="text-4xl font-bold gold-text font-poppins mb-4">RM35</div>
+                    <p class="text-gray-400 text-sm mb-6">ATS-optimized CV for better chances</p>
+                    <ul class="text-left text-sm text-gray-300 space-y-3 mb-8">
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>ATS optimization</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>Keyword targeting</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>2 revisions included</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>24-48h delivery</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>Cover letter add-on</li>
+                    </ul>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20the%20ATS%20CV%20package%20(RM35)" target="_blank" class="btn-primary w-full justify-center">Order Now</a>
+                </div>
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-16 h-16 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-6"><i class="fas fa-crown text-elite-gold text-2xl"></i></div>
+                    <h3 class="font-poppins font-bold text-2xl mb-2">Elite</h3>
+                    <div class="text-4xl font-bold gold-text font-poppins mb-4">RM50</div>
+                    <p class="text-gray-400 text-sm mb-6">Complete package with all services</p>
+                    <ul class="text-left text-sm text-gray-300 space-y-3 mb-8">
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>Everything in ATS</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>Cover letter included</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>LinkedIn optimization</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>3 revisions included</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-check text-elite-gold"></i>Priority support</li>
+                    </ul>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20the%20Elite%20CV%20package%20(RM50)" target="_blank" class="btn-outline w-full justify-center">Order Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="relative py-24 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-elite-gold text-sm font-semibold tracking-widest uppercase mb-4 block">Get In Touch</span>
+                <h2 class="font-poppins font-bold text-4xl lg:text-5xl mb-4">Contact <span class="gold-text">Us</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Ready to get started? Reach out to us through any of these channels</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-6 whatsapp-pulse">
+                        <i class="fab fa-whatsapp text-green-500 text-4xl"></i>
+                    </div>
+                    <h3 class="font-poppins font-bold text-2xl mb-2">WhatsApp</h3>
+                    <p class="text-gray-400 text-sm mb-6">Fastest response time. Chat with us directly.</p>
+                    <div class="text-elite-gold font-mono text-lg mb-6">+60 14-562 6831</div>
+                    <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20help%20with%20your%20services." target="_blank" class="btn-primary w-full justify-center">
+                        <i class="fab fa-whatsapp"></i> Chat on WhatsApp Now
+                    </a>
+                </div>
+                <div class="glass-card rounded-2xl p-8 text-center reveal">
+                    <div class="w-20 h-20 rounded-full bg-elite-gold/10 flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-envelope text-elite-gold text-4xl"></i>
+                    </div>
+                    <h3 class="font-poppins font-bold text-2xl mb-2">Email</h3>
+                    <p class="text-gray-400 text-sm mb-6">Send us an email for detailed inquiries.</p>
+                    <div class="text-elite-gold font-mono text-lg mb-6">elitecvfuture@gmail.com</div>
+                    <a href="mailto:elitecvfuture@gmail.com?subject=Service%20Inquiry" class="btn-outline w-full justify-center">
+                        <i class="fas fa-envelope"></i> Send Email
+                    </a>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="max-w-2xl mx-auto mt-16 reveal">
+                <div class="glass-card rounded-2xl p-8">
+                    <h3 class="font-poppins font-bold text-2xl mb-6 text-center">Send Us a Message</h3>
+                    <form id="contact-form" onsubmit="handleContactSubmit(event)">
+                        <div class="grid md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Name</label>
+                                <input type="text" id="contact-name" class="elite-input" placeholder="Your name" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm text-gray-400 mb-2">Email</label>
+                                <input type="email" id="contact-email" class="elite-input" placeholder="your@email.com" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm text-gray-400 mb-2">Service Interested In</label>
+                            <select id="contact-service" class="elite-input">
+                                <option value="">Select a service...</option>
+                                <option value="ats-cv">ATS CV (RM35)</option>
+                                <option value="professional-cv">Professional CV (RM25)</option>
+                                <option value="cover-letter">Cover Letter (RM15)</option>
+                                <option value="personal-statement">Personal Statement (RM20)</option>
+                                <option value="cv-review">CV Review (RM20)</option>
+                                <option value="coding">Coding Help (from RM30)</option>
+                                <option value="essay">Essay Writing (from RM15)</option>
+                                <option value="website">Website Creation (from RM100)</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm text-gray-400 mb-2">Message</label>
+                            <textarea id="contact-message" class="elite-input" rows="4" placeholder="Tell us about your project..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary w-full justify-center">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative py-12 px-6 lg:px-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-elite-gold to-elite-gold-light flex items-center justify-center">
+                            <span class="text-elite-black font-bold text-lg font-poppins">E</span>
+                        </div>
+                        <span class="font-poppins font-bold text-xl">Elite<span class="gold-text">Pro</span></span>
+                    </div>
+                    <p class="text-gray-400 text-sm">Premium freelance services for students and professionals. Build your future faster.</p>
+                </div>
+                <div>
+                    <h4 class="font-poppins font-bold mb-4">Services</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#services" class="hover:text-elite-gold transition-colors">CV & Career</a></li>
+                        <li><a href="#services" class="hover:text-elite-gold transition-colors">Academic Help</a></li>
+                        <li><a href="#services" class="hover:text-elite-gold transition-colors">Web Development</a></li>
+                        <li><a href="#services" class="hover:text-elite-gold transition-colors">Writing Services</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-poppins font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#portfolio" class="hover:text-elite-gold transition-colors">Portfolio</a></li>
+                        <li><a href="#testimonials" class="hover:text-elite-gold transition-colors">Testimonials</a></li>
+                        <li><a href="#pricing" class="hover:text-elite-gold transition-colors">Pricing</a></li>
+                        <li><a href="admin.html" class="hover:text-elite-gold transition-colors">Admin Panel</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-poppins font-bold mb-4">Contact</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li class="flex items-center gap-2"><i class="fab fa-whatsapp text-green-500"></i> +60 14-562 6831</li>
+                        <li class="flex items-center gap-2"><i class="fas fa-envelope text-elite-gold"></i> elitecvfuture@gmail.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 text-center">
+                <p class="text-gray-500 text-sm"> 2024 ElitePro Solutions. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Website Modal -->
+    <div id="website-modal" class="modal-overlay">
+        <div class="modal-content p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modal-title" class="font-poppins font-bold text-2xl">Business Website</h3>
+                <button onclick="closeWebsiteModal()" class="text-gray-400 hover:text-white text-xl"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="modal-body">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FIREBASE CONFIGURATION ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAmrVpd4855Oza1WE3tZ0Zi7hNHpglqWhw",
+            authDomain: "elitepro-solutions-916b2.firebaseapp.com",
+            projectId: "elitepro-solutions-916b2",
+            storageBucket: "elitepro-solutions-916b2.firebasestorage.app",
+            messagingSenderId: "69055296524",
+            appId: "1:69055296524:web:f6fca5db4faacdc158aa29",
+            measurementId: "G-0YYER5ZWB6"
+        };
+
+        // Initialize Firebase
+        let app, analytics, db;
+        try {
+            app = firebase.initializeApp(firebaseConfig);
+            analytics = firebase.analytics();
+            db = firebase.firestore();
+            console.log("Firebase initialized successfully");
+        } catch (e) {
+            console.log("Firebase init error (expected in local dev):", e);
+        }
+
+        // ==================== PARTICLE BACKGROUND ====================
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 215, 0, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            // Draw connections
+            particles.forEach((a, i) => {
+                particles.slice(i + 1).forEach(b => {
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 150) {
+                        ctx.strokeStyle = `rgba(255, 215, 0, ${0.1 * (1 - dist / 150)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ==================== SCROLL REVEAL ====================
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ==================== NAVBAR SCROLL EFFECT ====================
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('glass');
+            } else {
+                navbar.classList.remove('glass');
+            }
+        });
+
+        // ==================== MOBILE MENU ====================
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const closeMobileMenu = document.getElementById('close-mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.add('active'));
+        closeMobileMenu.addEventListener('click', () => mobileMenu.classList.remove('active'));
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.remove('active'));
+        });
+
+        // ==================== SERVICE TABS ====================
+        const serviceTabs = document.querySelectorAll('.service-tab');
+        const serviceContents = document.querySelectorAll('.service-content');
+
+        serviceTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.dataset.tab;
+                serviceTabs.forEach(t => {
+                    t.classList.remove('active', 'bg-elite-gold', 'text-elite-black');
+                    t.classList.add('glass', 'text-gray-300');
+                });
+                tab.classList.add('active', 'bg-elite-gold', 'text-elite-black');
+                tab.classList.remove('glass', 'text-gray-300');
+                serviceContents.forEach(c => c.classList.remove('active'));
+                document.getElementById(`tab-${targetTab}`).classList.add('active');
+            });
+        });
+
+        // ==================== WEBSITE MODAL ====================
+        const websiteModal = document.getElementById('website-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+
+        const modalData = {
+            portfolio: {
+                title: 'Portfolio Website',
+                content: `
+                    <div class="space-y-6">
+                        <img src="https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?w=800&h=400&fit=crop" class="w-full h-48 object-cover rounded-xl" alt="Portfolio">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="glass p-4 rounded-xl">
+                                <h4 class="font-bold text-elite-gold mb-2">Features</h4>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>Responsive Design</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>Project Gallery</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>About Section</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>Contact Form</li>
+                                </ul>
+                            </div>
+                            <div class="glass p-4 rounded-xl">
+                                <h4 class="font-bold text-elite-gold mb-2">Pricing</h4>
+                                <div class="text-3xl font-bold gold-text">RM100</div>
+                                <p class="text-sm text-gray-400 mt-2">One-time payment</p>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20a%20Portfolio%20Website%20(RM100)" target="_blank" class="btn-primary w-full justify-center">
+                            <i class="fab fa-whatsapp"></i> Get My Portfolio Website
+                        </a>
+                    </div>
+                `
+            },
+            landing: {
+                title: 'Landing Page',
+                content: `
+                    <div class="space-y-6">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=400&fit=crop" class="w-full h-48 object-cover rounded-xl" alt="Landing Page">
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="glass p-4 rounded-xl">
+                                <h4 class="font-bold text-elite-gold mb-2">Features</h4>
+                                <ul class="text-sm text-gray-300 space-y-1">
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>High Conversion Design</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>Call-to-Action Buttons</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>Mobile Optimized</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-2"></i>Fast Loading</li>
+                                </ul>
+                            </div>
+                            <div class="glass p-4 rounded-xl">
+                                <h4 class="font-bold text-elite-gold mb-2">Pricing</h4>
+                                <div class="text-3xl font-bold gold-text">RM100</div>
+                                <p class="text-sm text-gray-400 mt-2">One-time payment</p>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20order%20a%20Landing%20Page%20(RM100)" target="_blank" class="btn-primary w-full justify-center">
+                            <i class="fab fa-whatsapp"></i> Get My Landing Page
+                        </a>
+                    </div>
+                `
+            },
+            business: {
+                title: 'Business Website',
+                content: `
+                    <div class="space-y-6">
+                        <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&h=400&fit=crop" class="w-full h-48 object-cover rounded-xl" alt="Business Website">
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="glass p-4 rounded-xl text-center">
+                                <h4 class="font-bold text-elite-gold mb-2">Starter</h4>
+                                <div class="text-2xl font-bold gold-text">RM150</div>
+                                <ul class="text-sm text-gray-300 space-y-1 mt-3 text-left">
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Up to 3 pages</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Contact form</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Basic SEO</li>
+                                </ul>
+                            </div>
+                            <div class="glass p-4 rounded-xl text-center border-2 border-elite-gold/50">
+                                <h4 class="font-bold text-elite-gold mb-2">Professional</h4>
+                                <div class="text-2xl font-bold gold-text">RM250</div>
+                                <ul class="text-sm text-gray-300 space-y-1 mt-3 text-left">
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Up to 5 pages</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Blog section</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Advanced SEO</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Social media links</li>
+                                </ul>
+                            </div>
+                            <div class="glass p-4 rounded-xl text-center">
+                                <h4 class="font-bold text-elite-gold mb-2">Enterprise</h4>
+                                <div class="text-2xl font-bold gold-text">RM400+</div>
+                                <ul class="text-sm text-gray-300 space-y-1 mt-3 text-left">
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Unlimited pages</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>E-commerce ready</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Custom features</li>
+                                    <li><i class="fas fa-check text-elite-gold mr-1"></i>Priority support</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <a href="https://wa.me/60145626831?text=Hi%2C%20I%20want%20to%20discuss%20a%20Business%20Website" target="_blank" class="btn-primary w-full justify-center">
+                            <i class="fab fa-whatsapp"></i> Get My Business Website
+                        </a>
+                    </div>
+                `
+            }
+        };
+
+        function openWebsiteModal(type) {
+            const data = modalData[type];
+            modalTitle.textContent = data.title;
+            modalBody.innerHTML = data.content;
+            websiteModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeWebsiteModal() {
+            websiteModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        websiteModal.addEventListener('click', (e) => {
+            if (e.target === websiteModal) closeWebsiteModal();
+        });
+
+        // ==================== CONTACT FORM ====================
+        async function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value;
+            const email = document.getElementById('contact-email').value;
+            const service = document.getElementById('contact-service').value;
+            const message = document.getElementById('contact-message').value;
+
+            const formData = {
+                name, email, service, message,
+                timestamp: new Date().toISOString(),
+                status: 'new'
+            };
+
+            // Try to save to Firebase
+            try {
+                if (db) {
+                    await db.collection('contacts').add(formData);
+                    console.log('Contact saved to Firebase');
+                }
+            } catch (err) {
+                console.log('Firebase save error:', err);
+            }
+
+            // Always save to localStorage as backup
+            const contacts = JSON.parse(localStorage.getItem('elitepro_contacts') || '[]');
+            contacts.push(formData);
+            localStorage.setItem('elitepro_contacts', JSON.stringify(contacts));
+
+            // Show success
+            alert('Thank you! Your message has been sent. We will contact you soon via WhatsApp or Email.');
+            e.target.reset();
+        }
+
+        // ==================== 3D LOGO MOUSE TRACKING ====================
+        const heroLogo = document.getElementById('hero-logo');
+        document.addEventListener('mousemove', (e) => {
+            if (!heroLogo) return;
+            const rect = heroLogo.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const rotateX = (e.clientY - centerY) / 30;
+            const rotateY = (e.clientX - centerX) / 30;
+            heroLogo.style.transform = `perspective(1000px) rotateX(${-rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+
+        // ==================== STAR RATING ====================
+        let currentRating = 5;
+        const starBtns = document.querySelectorAll('.star-btn');
+        const ratingInput = document.getElementById('review-rating');
+
+        function updateStars(rating) {
+            starBtns.forEach(btn => {
+                const btnRating = parseInt(btn.dataset.rating);
+                const icon = btn.querySelector('i');
+                if (btnRating <= rating) {
+                    btn.classList.remove('text-gray-600');
+                    btn.classList.add('text-elite-gold');
+                    icon.classList.add('text-elite-gold');
+                } else {
+                    btn.classList.add('text-gray-600');
+                    btn.classList.remove('text-elite-gold');
+                    icon.classList.remove('text-elite-gold');
+                }
+            });
+        }
+
+        starBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentRating = parseInt(btn.dataset.rating);
+                ratingInput.value = currentRating;
+                updateStars(currentRating);
+            });
+            btn.addEventListener('mouseenter', () => {
+                updateStars(parseInt(btn.dataset.rating));
+            });
+        });
+
+        document.getElementById('star-rating').addEventListener('mouseleave', () => {
+            updateStars(currentRating);
+        });
+
+        updateStars(5);
+
+        // ==================== REVIEW SUBMIT ====================
+        async function handleReviewSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('review-name').value;
+            const email = document.getElementById('review-email').value;
+            const service = document.getElementById('review-service').value;
+            const rating = document.getElementById('review-rating').value;
+            const text = document.getElementById('review-text').value;
+
+            const reviewData = {
+                name, email, service, rating: parseInt(rating), text,
+                timestamp: new Date().toISOString(),
+                status: 'pending'
+            };
+
+            // Save to localStorage
+            const reviews = JSON.parse(localStorage.getItem('elitepro_reviews') || '[]');
+            reviews.push(reviewData);
+            localStorage.setItem('elitepro_reviews', JSON.stringify(reviews));
+
+            // Try Firebase
+            try {
+                if (db) {
+                    await db.collection('reviews').add(reviewData);
+                }
+            } catch (err) {
+                console.log('Firebase review save error:', err);
+            }
+
+            alert('Thank you for your review! Your feedback has been submitted and will appear after approval.');
+            e.target.reset();
+            updateStars(5);
+            currentRating = 5;
+        }
+
+        // ==================== SMOOTH SCROLL ====================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ==================== ANALYTICS EVENTS ====================
+        document.querySelectorAll('.btn-primary, .btn-outline').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (analytics) {
+                    analytics.logEvent('button_click', {
+                        button_text: btn.textContent.trim(),
+                        page: 'home'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
